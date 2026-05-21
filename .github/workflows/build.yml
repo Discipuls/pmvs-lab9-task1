@@ -1,0 +1,85 @@
+name: Build WeatherApp
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Build Android APK
+        run: ./gradlew composeApp:assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WeatherApp-android-debug
+          path: composeApp/build/outputs/apk/debug/*.apk
+
+  build-desktop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Build Desktop
+        run: ./gradlew composeApp:packageDistributionForCurrentOS
+      - name: Upload Desktop
+        uses: actions/upload-artifact@v4
+        with:
+          name: WeatherApp-desktop-linux
+          path: composeApp/build/compose/binaries/main/deb/*.deb
+
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Build Web
+        run: ./gradlew composeApp:wasmJsBrowserDistribution
+      - name: Upload Web
+        uses: actions/upload-artifact@v4
+        with:
+          name: WeatherApp-web
+          path: composeApp/build/dist/wasmJs/productionExecutable/
+
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Build iOS Framework
+        run: ./gradlew composeApp:linkDebugFrameworkIosSimulatorArm64
+      - name: Upload iOS Framework
+        uses: actions/upload-artifact@v4
+        with:
+          name: WeatherApp-ios-framework
+          path: composeApp/build/bin/iosSimulatorArm64/debugFramework/
